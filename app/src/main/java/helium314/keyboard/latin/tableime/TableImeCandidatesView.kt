@@ -12,7 +12,8 @@ import android.widget.TextView
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import helium314.keyboard.latin.R
-import helium314.keyboard.latin.SuggestedWords
+import helium314.keyboard.latin.suggestions.SuggestedWordInfo
+import helium314.keyboard.latin.suggestions.SuggestedWords
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.ResourceUtils
@@ -58,7 +59,7 @@ class TableImeCandidatesView @JvmOverloads constructor(
 
     fun setCandidates(
         suggestedWords: SuggestedWords,
-        onSelect: (SuggestedWords.SuggestedWordInfo) -> Unit
+        onSelect: (SuggestedWordInfo) -> Unit
     ) {
         val colors = Settings.getValues().mColors
         setBackgroundColor(colors.get(ColorType.KEY_BACKGROUND))
@@ -69,7 +70,7 @@ class TableImeCandidatesView @JvmOverloads constructor(
 
     private class CandidatesAdapter(
         private val suggestedWords: SuggestedWords,
-        private val onSelect: (SuggestedWords.SuggestedWordInfo) -> Unit
+        private val onSelect: (SuggestedWordInfo) -> Unit
     ) : RecyclerView.Adapter<CandidateViewHolder>() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CandidateViewHolder {
@@ -86,19 +87,19 @@ class TableImeCandidatesView @JvmOverloads constructor(
             holder.bind(info, position, onSelect)
         }
 
-        override fun getItemCount(): Int = suggestedWords.size()
+        override fun getItemCount(): Int = suggestedWords.size
     }
 
     private class CandidateViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val textView: TextView = itemView.findViewById(R.id.candidate_text)
 
         fun bind(
-            info: SuggestedWords.SuggestedWordInfo,
+            info: SuggestedWordInfo,
             position: Int,
-            onSelect: (SuggestedWords.SuggestedWordInfo) -> Unit
+            onSelect: (SuggestedWordInfo) -> Unit
         ) {
             val colors = Settings.getValues().mColors
-            textView.text = info.mWord
+            textView.text = info.word
             textView.setTextColor(colors.get(ColorType.KEY_TEXT))
             if (position == 0) {
                 textView.typeface = Typeface.DEFAULT_BOLD

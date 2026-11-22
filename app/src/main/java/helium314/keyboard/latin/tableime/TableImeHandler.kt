@@ -5,7 +5,7 @@ import android.content.Context
 import helium314.keyboard.latin.LastComposedWord
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.RichInputMethodManager
-import helium314.keyboard.latin.SuggestedWords
+import helium314.keyboard.latin.suggestions.SuggestedWords
 import helium314.keyboard.latin.WordComposer
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.inputlogic.InputLogic
@@ -37,7 +37,7 @@ object TableImeHandler {
 
     @JvmStatic
     fun shouldUpdateSuggestions(suggestedWords: SuggestedWords, combiningSpec: String?): Boolean {
-        return suggestedWords.mIsTableIme || isTableIme(combiningSpec)
+        return suggestedWords.isTableIme || isTableIme(combiningSpec)
     }
 
     @JvmStatic
@@ -151,10 +151,10 @@ object TableImeHandler {
         }
 
         // 2. Fallback to suggestedWords ONLY if it's a valid TableImeSuggestedWords (and not prediction)
-        if (firstWord == null && suggestedWords != null && suggestedWords.mIsTableIme && suggestedWords.size() > 0) {
+        if (firstWord == null && suggestedWords != null && suggestedWords.isTableIme && suggestedWords.size > 0) {
             val isPred = (suggestedWords as? TableImeSuggestedWords)?.isPrediction == true
             if (!isPred) {
-                firstWord = suggestedWords.autoCorrectionWord ?: suggestedWords.getInfo(0).mWord
+                firstWord = suggestedWords.autoCorrectionWord ?: suggestedWords.getInfo(0).word
             }
         }
 

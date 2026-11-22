@@ -37,8 +37,6 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.AudioAndHapticFeedbackManager
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.R
-import helium314.keyboard.latin.SuggestedWords
-import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.Colors
 import helium314.keyboard.latin.common.Constants
@@ -194,14 +192,14 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     private lateinit var listener: Listener
-    private var suggestedWords = SuggestedWords.getEmptyInstance()
+    private var suggestedWords = SuggestedWords.emptyInstance
     private var startIndexOfMoreSuggestions = 0
     private var isExternalSuggestionVisible = false // Required to disable the more suggestions if other suggestions are visible
     private val layoutHelper = SuggestionStripLayoutHelper(context, attrs, defStyle, wordViews, dividerViews, debugInfoViews)
     private val tableImeLayoutHelper = TableImeSuggestionStripLayoutHelper(context, attrs, defStyle, wordViews, dividerViews, debugInfoViews)
 
     private fun getLayoutHelper(suggestions: SuggestedWords): SuggestionStripLayoutHelper =
-        if (suggestions.mIsTableIme) tableImeLayoutHelper else layoutHelper
+        if (suggestions.isTableIme) tableImeLayoutHelper else layoutHelper
     private val moreSuggestionsView = moreSuggestionsContainer.findViewById<MoreSuggestionsView>(R.id.more_suggestions_view).apply {
         val slidingListener = object : SimpleOnGestureListener() {
             override fun onScroll(down: MotionEvent?, me: MotionEvent, deltaX: Float, deltaY: Float): Boolean {
@@ -252,7 +250,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         suggestionsStrip.isVisible = !toolbarVisible
         toolbarContainer.isVisible = toolbarVisible
         if (toolbarVisible) dropdownKey.isVisible = false
-        else if (suggestedWords.mIsTableIme && !suggestedWords.isEmpty) dropdownKey.isVisible = true
+        else if (suggestedWords.isTableIme && !suggestedWords.isEmpty()) dropdownKey.isVisible = true
 
         if (DEBUG_SUGGESTIONS) {
             for (view in debugInfoViews) {
@@ -273,7 +271,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         )
         isExternalSuggestionVisible = false
         suggestionsStripScroll.scrollTo(0, 0)
-        if (suggestedWords.mIsTableIme && !suggestedWords.isEmpty) {
+        if (suggestedWords.isTableIme && !suggestedWords.isEmpty()) {
             setToolbarVisibility(false)
             suggestionsStripScroll.isVisible = true
             suggestionsStrip.isVisible = true
@@ -409,7 +407,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
 
         // tag for word views is set in SuggestionStripLayoutHelper (setupWordViewsTextAndColor, layoutPunctuationSuggestions)
         if (tag is Int) {
-            if (tag >= suggestedWords.size()) {
+            if (tag >= suggestedWords.size) {
                 return
             }
             val wordInfo = suggestedWords.getInfo(tag)
@@ -453,14 +451,14 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
 
     @SuppressLint("ClickableViewAccessibility") // no need for View#performClick, we only return false mostly anyway
     private fun onLongClickSuggestion(wordView: TextView): Boolean {
-        if (suggestedWords.mIsTableIme) {
+        if (suggestedWords.isTableIme) {
             toggleTableImeCandidatesView()
             return true
         }
         var showIcon = true
         if (wordView.tag is Int) {
             val index = wordView.tag as Int
-            val type = suggestedWords.getInfo(index).mSourceDict
+            val type = suggestedWords.getInfo(index).sourceDict
             if (type == Dictionary.DICTIONARY_USER_TYPED || type == Dictionary.DICTIONARY_HARDCODED)
                 showIcon = false
         }
@@ -500,7 +498,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     private fun showMoreSuggestions(): Boolean {
-        if (suggestedWords.size() <= startIndexOfMoreSuggestions) {
+        if (suggestedWords.size <= startIndexOfMoreSuggestions) {
             return false
         }
         if (!moreSuggestionsView.show(
@@ -516,16 +514,17 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private fun showSourceDict(wordView: TextView) {
         val word = wordView.text.toString()
         val index = wordView.tag as? Int ?: return
-        if (index >= suggestedWords.size()) return
+        val suggestedWords = suggestedWords
+        if (index >= suggestedWords.size) return
         val info = suggestedWords.getInfo(index)
         if (info.word != word) return
 
         if (isShowingMoreSuggestionPanel) {
             moreSuggestionsView.dismissPopupKeysPanel()
         }
-        var text = info.mSourceDict.mDictType + ":" + info.mSourceDict.mLocale
-        if (index == 1 && suggestedWords.typedWordInfo.mSourceDict.mDictType != Dictionary.TYPE_USER_TYPED) {
-            val dict = suggestedWords.typedWordInfo.mSourceDict
+        var text = info.sourceDict.mDictType + ":" + info.sourceDict.mLocale
+        if (index == 1 && suggestedWords.typedWordInfo != null && suggestedWords.typedWordInfo.sourceDict.mDictType != Dictionary.TYPE_USER_TYPED) {
+            val dict = suggestedWords.typedWordInfo.sourceDict
             text += "\n${suggestedWords.typedWordInfo.word}: ${dict.mDictType}:${dict.mLocale}"
         }
         KeyboardSwitcher.getInstance().showToast(text, true)
@@ -536,22 +535,17 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         listener.removeSuggestion(word)
         moreSuggestionsView.dismissPopupKeysPanel()
         // show suggestions, but without the removed word
-        val suggestedWordInfos = ArrayList<SuggestedWordInfo>()
-        for (i in 0..<suggestedWords.size()) {
-            val info = suggestedWords.getInfo(i)
-            if (info.word != word) suggestedWordInfos.add(info)
-        }
-        suggestedWords.mRawSuggestions?.removeFirst { it.word == word }
-
         val newSuggestedWords = SuggestedWords(
-            suggestedWordInfos, suggestedWords.mRawSuggestions, suggestedWords.typedWordInfo, suggestedWords.mTypedWordValid,
-            suggestedWords.mWillAutoCorrect, suggestedWords.mIsObsoleteSuggestions, suggestedWords.mInputStyle, suggestedWords.mSequenceNumber
+            suggestedWords.filter { it.word != word },
+            suggestedWords.rawSuggestions?.filter { it.word != word },
+            suggestedWords.typedWordInfo, suggestedWords.typedWordValid, suggestedWords.willAutoCorrect,
+            suggestedWords.isObsoleteSuggestions, suggestedWords.inputStyle, suggestedWords.sequenceNumber
         )
         setSuggestions(newSuggestedWords, direction != 1)
         suggestionsStripScroll.isVisible = true
 
         // Show the toolbar if no suggestions are left and the "Auto show toolbar" setting is enabled
-        if (this.suggestedWords.isEmpty && Settings.getValues().mAutoShowToolbar) {
+        if (this.suggestedWords.isEmpty() && Settings.getValues().mAutoShowToolbar) {
             setToolbarVisibility(true)
         }
     }

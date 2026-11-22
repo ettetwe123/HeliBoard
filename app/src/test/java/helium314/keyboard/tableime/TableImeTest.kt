@@ -270,26 +270,26 @@ class TableImeTest {
     @Test
     fun testTableImeSuggestedWordsSingleCandidate() {
         val list = arrayListOf(
-            helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo(
-                "痴", "", 1000, helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo.KIND_CORRECTION,
+            helium314.keyboard.latin.suggestions.SuggestedWordInfo(
+                "痴", "", 1000, helium314.keyboard.latin.suggestions.SuggestedWordInfo.KIND_CORRECTION,
                 helium314.keyboard.latin.dictionary.Dictionary.DICTIONARY_USER_TYPED, 0, -1
             )
         )
         val tableSuggestedWords = helium314.keyboard.latin.tableime.TableImeSuggestedWords(list, 1)
-        assertEquals(1, tableSuggestedWords.size())
+        assertEquals(1, tableSuggestedWords.size)
         assertEquals(1, tableSuggestedWords.wordCountToShow)
         // Ensure auto-correction candidate is index 0 and doesn't crash on size 1!
         assertEquals("痴", tableSuggestedWords.autoCorrectionWord)
-        assertEquals("痴", tableSuggestedWords.autoCorrectionWordInfo?.mWord)
-        assertEquals("痴", tableSuggestedWords.autoCommitCandidate?.mWord)
+        assertEquals("痴", tableSuggestedWords.autoCorrectionWordInfo?.word)
+        assertEquals("痴", tableSuggestedWords.autoCommitCandidate?.word)
     }
 
     @Test
     fun testTableImeSuggestedWordsFlags() {
-        val emptyNormal = helium314.keyboard.latin.SuggestedWords.getEmptyInstance(false)
-        assertFalse(emptyNormal.mIsTableIme)
-        val emptyTable = helium314.keyboard.latin.SuggestedWords.getEmptyInstance(true)
-        assertTrue(emptyTable.mIsTableIme)
+        val emptyNormal = helium314.keyboard.latin.suggestions.SuggestedWords.getEmptyInstance(false)
+        assertFalse(emptyNormal.isTableIme)
+        val emptyTable = helium314.keyboard.latin.suggestions.SuggestedWords.getEmptyInstance(true)
+        assertTrue(emptyTable.isTableIme)
     }
 
     @Test
@@ -303,8 +303,8 @@ class TableImeTest {
         assertTrue(helium314.keyboard.latin.tableime.TableImeHandler.shouldAutoSpace(null))
 
         val list = arrayListOf(
-            helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo(
-                "痴", "", 1000, helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo.KIND_CORRECTION,
+            helium314.keyboard.latin.suggestions.SuggestedWordInfo(
+                "痴", "", 1000, helium314.keyboard.latin.suggestions.SuggestedWordInfo.KIND_CORRECTION,
                 helium314.keyboard.latin.dictionary.Dictionary.DICTIONARY_USER_TYPED, 0, -1
             )
         )
@@ -395,14 +395,14 @@ class TableImeTest {
     @Test
     fun testTableImeSuggestedWordsPrediction() {
         val list = arrayListOf(
-            helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo(
-                "港", "", 1000, helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo.KIND_PREDICTION,
+            helium314.keyboard.latin.suggestions.SuggestedWordInfo(
+                "港", "", 1000, helium314.keyboard.latin.suggestions.SuggestedWordInfo.KIND_PREDICTION,
                 helium314.keyboard.latin.dictionary.Dictionary.DICTIONARY_USER_TYPED, 0, -1
             )
         )
         val pred = helium314.keyboard.latin.tableime.TableImeSuggestedWords(list, 1, true)
         assertTrue(pred.isPrediction)
-        assertEquals(helium314.keyboard.latin.InputStyle.PREDICTION, pred.mInputStyle)
+        assertEquals(helium314.keyboard.latin.InputStyle.PREDICTION, pred.inputStyle)
         // Ensure auto-commit candidate is null so space does not commit predictions!
         kotlin.test.assertNull(pred.autoCommitCandidate)
         kotlin.test.assertNull(pred.autoCorrectionWord)

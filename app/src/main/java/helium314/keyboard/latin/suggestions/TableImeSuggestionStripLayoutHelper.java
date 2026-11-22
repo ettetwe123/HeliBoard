@@ -12,7 +12,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import helium314.keyboard.keyboard.KeyboardTypeface;
-import helium314.keyboard.latin.SuggestedWords;
 import helium314.keyboard.latin.tableime.TableImeSuggestedWords;
 
 import java.util.ArrayList;

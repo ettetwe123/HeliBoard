@@ -5,12 +5,12 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import helium314.keyboard.latin.InputStyle;
-import helium314.keyboard.latin.SuggestedWords;
+import helium314.keyboard.latin.suggestions.SuggestedWordInfo;
+import helium314.keyboard.latin.suggestions.SuggestedWords;
 
 import java.util.ArrayList;
 
 public class TableImeSuggestedWords extends SuggestedWords {
-    private final boolean mIsPrediction;
 
     public TableImeSuggestedWords(
             @NonNull final ArrayList<SuggestedWordInfo> candidates,
@@ -32,18 +32,17 @@ public class TableImeSuggestedWords extends SuggestedWords {
                 false /* willAutoCorrect: disable auto-correction underline (blue highlight) */,
                 false /* isObsoleteSuggestions */,
                 isPrediction ? InputStyle.PREDICTION : InputStyle.NONE,
-                sequenceNumber,
-                true /* isTableIme */
+                sequenceNumber
         );
-        mIsPrediction = isPrediction;
     }
 
     public static TableImeSuggestedWords empty(final int sequenceNumber) {
         return new TableImeSuggestedWords(new ArrayList<>(0), sequenceNumber, false);
     }
 
-    public boolean isPrediction() {
-        return mIsPrediction;
+    @Override
+    public boolean isTableIme() {
+        return true;
     }
 
     @Override
@@ -54,21 +53,21 @@ public class TableImeSuggestedWords extends SuggestedWords {
     @Nullable
     @Override
     public SuggestedWordInfo getAutoCorrectionWordInfo() {
-        if (mIsPrediction) return null;
-        return mSuggestedWordInfoList.isEmpty() ? null : mSuggestedWordInfoList.get(0);
+        if (isPrediction()) return null;
+        return getSuggestedWordInfoList().isEmpty() ? null : getSuggestedWordInfoList().get(0);
     }
 
     @Nullable
     @Override
     public String getAutoCorrectionWord() {
-        if (mIsPrediction) return null;
-        return mSuggestedWordInfoList.isEmpty() ? null : mSuggestedWordInfoList.get(0).mWord;
+        if (isPrediction()) return null;
+        return getSuggestedWordInfoList().isEmpty() ? null : getSuggestedWordInfoList().get(0).getWord();
     }
 
     @Nullable
     @Override
     public SuggestedWordInfo getAutoCommitCandidate() {
-        if (mIsPrediction) return null;
-        return mSuggestedWordInfoList.isEmpty() ? null : mSuggestedWordInfoList.get(0);
+        if (isPrediction()) return null;
+        return getSuggestedWordInfoList().isEmpty() ? null : getSuggestedWordInfoList().get(0);
     }
 }
